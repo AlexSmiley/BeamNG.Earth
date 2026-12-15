@@ -2,22 +2,24 @@ import * as THREE from 'three';
 import { ADAPTERS, readJSON, https, clockText } from './intelligence-core.mjs';
 import { TRACKING_ADAPTERS, importSnapshot, imageryURL, refreshDue } from './intelligence-tracking.mjs';
 import { visibleTiles } from './mapmath.js';
-const providers={...ADAPTERS,...TRACKING_ADAPTERS};
+import { ENVIRONMENT_ADAPTERS, environmentalImport } from './intelligence-environment.mjs';
+const providers={...ADAPTERS,...TRACKING_ADAPTERS,...ENVIRONMENT_ADAPTERS};
+const autoProviders={...TRACKING_ADAPTERS,...Object.fromEntries(Object.entries(ENVIRONMENT_ADAPTERS).filter(([,a])=>a.auto))};
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e;};
 const palette=['#ffb44c','#fd637a','#6bd4ff','#7be4a0','#d3a1ff','#f9f3a2'];
 export class WorldIntelligence {
   constructor(parent,map,world,root,teleport){
     this.map=map;this.world=world;this.teleport=teleport;this.layers=new Map();this.serial=0;this.dirty=true;this.lastAnchor=null;map.intelligence=this;this.lastRequests=new Map();this.imageryCache=new Map();this.imageryDate=null;this.pendingLoads=new Set();this.autoRefresh=new Set();
     this.points=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:7,sizeAttenuation:false,vertexColors:true,depthTest:true}));this.points.frustumCulled=false;root.add(this.points);
-    const intro=el('p','Load a data layer or import authorized GeoJSON. External requests occur only on load; map-centre queries share those coordinates.');
+    const intro=el('p','Load a data layer or import authorized GeoJSON. External requests are opt-in (including optional refresh and imagery); regional queries share map-centre coordinates. Not for navigation or emergency decisions.');
     const select=el('select');select.setAttribute('aria-label','Data layer');
     for(const [id,a] of Object.entries(providers)){const o=el('option',a.label);o.value=id;select.append(o);}
     const load=el('button','Load / refresh');load.type='button';this.status=el('p','No data loaded');this.status.setAttribute('role','status');load.onclick=()=>this.load(select.value,load);
     const format=el('select');format.setAttribute('aria-label','Snapshot format');
-    for(const [v,t] of [['geojson','GeoJSON (railways, routes, any domain)'],['gtfs','Decoded GTFS-Realtime JSON'],['ais','Authorized AIS snapshot JSON']]){const o=el('option',t);o.value=v;format.append(o);}
+    for(const [v,t] of [['geojson','GeoJSON (railways, routes, any domain)'],['gtfs','Decoded GTFS-Realtime JSON'],['ais','Authorized AIS snapshot JSON'],['environment','Licensed environmental/infrastructure JSON']]){const o=el('option',t);o.value=v;format.append(o);}
     const input=el('input');input.type='file';input.accept='.geojson,.json,application/geo+json,application/json';input.setAttribute('aria-label','Import authorized GeoJSON');
     const name=el('input');name.placeholder='Layer name (e.g. aviation, rail, AIS)';name.setAttribute('aria-label','Imported layer name');
-    input.onchange=async()=>{const file=input.files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('File exceeds 5 MiB');const features=importSnapshot(format.value,JSON.parse(await file.text()));this.put('import-'+(++this.serial),name.value.trim()||file.name,'User-provided; freshness unverified',features);this.status.textContent='Imported '+features.length+' features locally';}catch(e){this.status.textContent='Import failed: '+e.message;}finally{input.value='';}};
+    input.onchange=async()=>{const file=input.files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('File exceeds 5 MiB');const data=JSON.parse(await file.text());const imported=format.value==='environment'?environmentalImport(data):{features:importSnapshot(format.value,data),label:file.name,credit:'User-provided; freshness unverified'};const features=imported.features;this.put('import-'+(++this.serial),name.value.trim()||imported.label,imported.credit,features);this.status.textContent='Imported '+features.length+' features locally';}catch(e){this.status.textContent='Import failed: '+e.message;}finally{input.value='';}};
     this.list=el('div');this.inspect=el('div');this.audio=el('audio');this.audio.controls=true;this.audio.preload='none';this.audio.hidden=true;
     const clock=el('p'),zone=el('select');zone.setAttribute('aria-label','World clock time zone');
     const zones=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Skopje','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'];
@@ -51,7 +53,7 @@ export class WorldIntelligence {
   async load(id,button){
     const a=providers[id];if(!a||this.pendingLoads.has(id))return;const now=Date.now(),last=this.lastRequests.get(id);if(!refreshDue(now,last,a.minInterval||60)){if(button)this.status.textContent='Provider cooldown — wait before refreshing';return;}this.lastRequests.set(id,now);this.pendingLoads.add(id);if(button)button.disabled=true;this.status.textContent='Loading '+a.label+'…';
     try{const lat=Math.max(-90,Math.min(90,this.map.lat)).toFixed(3),lon=Math.max(-180,Math.min(180,this.map.lon)).toFixed(3);
-      const response=await fetch(a.url(lat,lon),{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});const features=a.parse(await readJSON(response));if(!button&&(!this.autoRefresh.has(id)||!this.layers.has(id)))return;this.put(id,a.label,a.credit,features);this.status.textContent='Received '+features.length+' features at '+new Date().toISOString();
+      const response=await fetch(a.url(lat,lon),{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});const features=a.parse(await readJSON(response),{lat,lon});if(!button&&(!this.autoRefresh.has(id)||!this.layers.has(id)))return;this.put(id,a.label,a.credit,features);this.status.textContent='Received '+features.length+' features at '+new Date().toISOString();
     }catch(e){this.status.textContent='Load failed: '+e.message+'; previous snapshot unchanged.';}finally{this.pendingLoads.delete(id);if(button)button.disabled=false;}
   }
   put(id,label,credit,features){
@@ -66,7 +68,7 @@ export class WorldIntelligence {
       const meta=el('small',l.credit+' · retrieved '+l.received+' · snapshot, not guaranteed current');
       const list=el('select');list.setAttribute('aria-label','Inspect '+l.label);const placeholder=el('option','Inspect a feature…');placeholder.value='';list.append(placeholder);
       l.features.forEach((f,i)=>{const o=el('option',f.name);o.value=String(i);list.append(o);});list.onchange=()=>{if(list.value!=='')this.show(l.features[Number(list.value)],l);};
-      line.append(label,remove,meta,list);if(TRACKING_ADAPTERS[id]){const auto=el('input');auto.type='checkbox';auto.checked=this.autoRefresh.has(id);const lab=el('label');lab.append(auto,document.createTextNode(' Auto refresh every '+TRACKING_ADAPTERS[id].minInterval+' s (uses current map centre where applicable)'));auto.onchange=()=>{if(auto.checked)this.autoRefresh.add(id);else this.autoRefresh.delete(id);};line.append(lab);}this.list.append(line);
+      line.append(label,remove,meta,list);if(autoProviders[id]){const auto=el('input');auto.type='checkbox';auto.checked=this.autoRefresh.has(id);const lab=el('label');lab.append(auto,document.createTextNode(' Auto refresh every '+autoProviders[id].minInterval+' s (uses current map centre where applicable)'));auto.onchange=()=>{if(auto.checked)this.autoRefresh.add(id);else this.autoRefresh.delete(id);};line.append(lab);}this.list.append(line);
     }
   }
   stopAudio(){this.audio.pause();this.audio.removeAttribute('src');this.audio.load();this.audio.hidden=true;}
