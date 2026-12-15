@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { normalize, feature, collection, earthquakes, events, radios, conditions, clockText, https, readJSON } from '../web/intelligence-core.mjs';
+test('all 118 references unique and HTTPS',async()=>{const x=JSON.parse(await readFile(new URL('../web/intelligence-catalog.json',import.meta.url)));assert.equal(x.length,118);assert.equal(new Set(x.map(a=>a.name)).size,118);assert.ok(x.every(a=>a.category&&https(a.url)));});
+test('rejects invalid coordinates and feature overflow',()=>{assert.throws(()=>normalize(collection([feature(181,0,{})])));assert.throws(()=>normalize(collection(Array(3001).fill(feature(0,0,{})))));assert.throws(()=>normalize(collection([feature(null,1,{})])));});
+test('points and lines; unsafe URLs removed',()=>{const r=normalize(collection([feature(0,0,{name:'x',url:'javascript:alert(1)'}),{type:'Feature',geometry:{type:'LineString',coordinates:[[0,0],[1,1]]}}]));assert.deepEqual(r[0].points,[[0,0]]);assert.equal(r[0].url,null);assert.equal(r[1].paths.length,1);});
+test('USGS source time',()=>{const r=earthquakes(collection([feature(20,40,{place:'Example',mag:3,time:0})]));assert.equal(r[0].time,'1970-01-01T00:00:00.000Z');});
+test('EONET newest point',()=>{const r=events({events:[{title:'Storm',geometry:[{type:'Point',date:'2020-01-01',coordinates:[1,2]},{type:'Point',date:'2021-01-01',coordinates:[3,4]}]}]});assert.deepEqual(r[0].points,[[3,4]]);});
+test('radio missing coordinates and HTTP stream',()=>{const r=radios([{name:'a',geo_lat:0,geo_long:0,url_resolved:'http://example.com/'},{name:'b',geo_lat:null,geo_long:null}]);assert.equal(r.length,1);assert.equal(r[0].stream,null);});
+test('weather retains zero and timezone',()=>{const r=conditions({latitude:1,longitude:2,timezone:'UTC',current:{temperature_2m:0,time:'2026-01-01T00:00'},current_units:{temperature_2m:'C'}},'Weather');assert.match(r[0].detail,/0 C/);assert.match(r[0].detail,/UTC/);});
+test('timezone DST',()=>{assert.match(clockText('Europe/Skopje',new Date('2026-07-01T12:00:00Z')),/14:00:00/);});
+test('response bounds and errors',async()=>{await assert.rejects(readJSON(new Response('12345'),3));await assert.rejects(readJSON(new Response('no',{status:429})));assert.deepEqual(await readJSON(new Response('{"ok":true}')),{ok:true});});
