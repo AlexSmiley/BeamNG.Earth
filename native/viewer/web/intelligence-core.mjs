@@ -26,7 +26,7 @@ export function normalize(data) {
     else if(g.type==='MultiLineString'||g.type==='Polygon')paths=c.map(a=>line(a));
     else if(g.type==='MultiPolygon')paths=c.flatMap(a=>a.map(b=>line(b)));
     else continue;
-    out.push({name:String(p.name??p.title??p.place??f.id??'Feature').slice(0,180),detail:String(p.detail??'').slice(0,500),time:String(p.time??'').slice(0,100),url:https(p.url),stream:https(p.stream),points,paths});
+    out.push({name:String(p.name??p.title??p.place??f.id??'Feature').slice(0,180),detail:String(p.detail??'').slice(0,500),time:String(p.time??'').slice(0,100),url:https(p.url),stream:https(p.stream),altitudeM:Number.isFinite(p.altitudeM)?p.altitudeM:null,heading:Number.isFinite(p.heading)&&p.heading>=0&&p.heading<360?p.heading:null,points,paths});
   }return out;
 }
 export function earthquakes(d){

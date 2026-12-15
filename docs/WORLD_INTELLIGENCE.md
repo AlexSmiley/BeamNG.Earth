@@ -12,3 +12,19 @@ Sources: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php ; https:/
 External requests are opt-in, may fail because of CORS or network changes, and are limited to 15 seconds and 5 MiB. The map centre is shared only on weather/air queries. Local imports stay local, maximum 3,000 features, 40,000 coordinates and 10 layers. Links and streams require HTTPS. No fake data or automatic refresh. Source text is rendered without HTML injection. Do not redistribute sensitive locations.
 
 Tests: `node --test native/viewer/tests/intelligence.test.mjs` from the repository root. Fixture tests do not prove provider connectivity. Browser smoke tests, game runtime, licensing and CI are still release gates.
+
+## WI-03–WI-09 — transport, weather and orbital candidate
+
+- WI-03: regional anonymous OpenSky state vectors (10×16 degree window, clipped at antimeridian/poles). Source timestamps, aircraft identity, heading and geometric altitude; no interpolation or coverage guarantee. 60-second per-page request cooldown; OAuth and fleet-scale coverage not included. Check OpenSky terms before operational use.
+- WI-04: authorized local AIS snapshot schema: `{"vessels":[{"mmsi":"123456789","name":"Example","lat":41,"lon":21,"course":90,"speedKnots":12,"timestamp":1760000000}]}`. Unix timestamps seconds. No AIS provider connection or invented ships.
+- WI-05: decoded GTFS-Realtime JSON FeedMessage import (vehicle.position latitude/longitude, bearing, speed, optional timestamp, trip ID/route ID). Not raw protobuf or automatic train tracking. Rail infrastructure and routes can be imported as existing GeoJSON; no global rail dataset bundled.
+- WI-06: existing IANA clock and weather-based local time zone. Legal time-zone polygons remain outstanding.
+- WI-07: nine regional Open-Meteo model wind samples, arrows point downwind (not a continuous animated wind field); 600-second cooldown. Existing weather adapter remains available.
+- WI-08: NASA GIBS Terra/MODIS daily true-color imagery, user-selected date, opacity 0.8, zoom 0–9, bounded tile cache. Requests only after opt-in; map tile coordinates are shared with GIBS. Missing tiles are not treated as observations. Not continuous live imagery or a game-world texture replacement.
+- WI-09: ISS calculated position plus ten-point future ground track via Where the ISS at?; altitude in metres for nearby 3D markers, no local SGP4 engine or all-satellite catalog yet.
+
+External requests are snapshots only; automatic refresh, commercial credential handling, direct AIS feeds, GTFS protobuf, historical playback, global 3D orbital visualization and game integration remain acceptance gaps. Snapshot import is local and bounded by existing file limits. No claim of verified data-provider connectivity or gameplay performance.
+
+Documentation: https://openskynetwork.github.io/opensky-api/rest.html ; https://gtfs.org/documentation/realtime/reference/ ; https://docs.wheretheiss.at/w/developer ; https://nasa-gibs.github.io/gibs-api-docs/access-basics/ ; https://open-meteo.com/en/docs .
+
+Eight additional fixture tests extend the existing Node quality gate. Runtime execution and browser smoke tests require CI or a local checkout.

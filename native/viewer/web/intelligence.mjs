@@ -1,18 +1,23 @@
 import * as THREE from 'three';
-import { ADAPTERS, normalize, readJSON, https, clockText } from './intelligence-core.mjs';
+import { ADAPTERS, readJSON, https, clockText } from './intelligence-core.mjs';
+import { TRACKING_ADAPTERS, importSnapshot, imageryURL } from './intelligence-tracking.mjs';
+import { visibleTiles } from './mapmath.js';
+const providers={...ADAPTERS,...TRACKING_ADAPTERS};
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e;};
 const palette=['#ffb44c','#fd637a','#6bd4ff','#7be4a0','#d3a1ff','#f9f3a2'];
 export class WorldIntelligence {
   constructor(parent,map,world,root,teleport){
-    this.map=map;this.world=world;this.teleport=teleport;this.layers=new Map();this.serial=0;this.dirty=true;this.lastAnchor=null;map.intelligence=this;
+    this.map=map;this.world=world;this.teleport=teleport;this.layers=new Map();this.serial=0;this.dirty=true;this.lastAnchor=null;map.intelligence=this;this.lastRequests=new Map();this.imageryCache=new Map();this.imageryDate=null;
     this.points=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:7,sizeAttenuation:false,vertexColors:true,depthTest:true}));this.points.frustumCulled=false;root.add(this.points);
     const intro=el('p','Load a data layer or import authorized GeoJSON. External requests occur only on load; map-centre queries share those coordinates.');
     const select=el('select');select.setAttribute('aria-label','Data layer');
-    for(const [id,a] of Object.entries(ADAPTERS)){const o=el('option',a.label);o.value=id;select.append(o);}
+    for(const [id,a] of Object.entries(providers)){const o=el('option',a.label);o.value=id;select.append(o);}
     const load=el('button','Load / refresh');load.type='button';this.status=el('p','No data loaded');this.status.setAttribute('role','status');load.onclick=()=>this.load(select.value,load);
+    const format=el('select');format.setAttribute('aria-label','Snapshot format');
+    for(const [v,t] of [['geojson','GeoJSON (railways, routes, any domain)'],['gtfs','Decoded GTFS-Realtime JSON'],['ais','Authorized AIS snapshot JSON']]){const o=el('option',t);o.value=v;format.append(o);}
     const input=el('input');input.type='file';input.accept='.geojson,.json,application/geo+json,application/json';input.setAttribute('aria-label','Import authorized GeoJSON');
     const name=el('input');name.placeholder='Layer name (e.g. aviation, rail, AIS)';name.setAttribute('aria-label','Imported layer name');
-    input.onchange=async()=>{const file=input.files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('File exceeds 5 MiB');const features=normalize(JSON.parse(await file.text()));this.put('import-'+(++this.serial),name.value.trim()||file.name,'User-provided; freshness unverified',features);this.status.textContent='Imported '+features.length+' features locally';}catch(e){this.status.textContent='Import failed: '+e.message;}finally{input.value='';}};
+    input.onchange=async()=>{const file=input.files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('File exceeds 5 MiB');const features=importSnapshot(format.value,JSON.parse(await file.text()));this.put('import-'+(++this.serial),name.value.trim()||file.name,'User-provided; freshness unverified',features);this.status.textContent='Imported '+features.length+' features locally';}catch(e){this.status.textContent='Import failed: '+e.message;}finally{input.value='';}};
     this.list=el('div');this.inspect=el('div');this.audio=el('audio');this.audio.controls=true;this.audio.preload='none';this.audio.hidden=true;
     const clock=el('p'),zone=el('select');zone.setAttribute('aria-label','World clock time zone');
     const zones=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Skopje','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'];
@@ -27,10 +32,19 @@ export class WorldIntelligence {
         const a=el('a',item.name);a.href=https(item.url);a.target='_blank';a.rel='noopener noreferrer';const p=el('p');p.append(a,el('small',' — reference only: '+item.description));refs.append(p);
       }};
     search.oninput=render;catalogue.addEventListener('toggle',async()=>{if(!catalogue.open||entries.length)return;try{const r=await fetch('./intelligence-catalog.json');if(!r.ok)throw Error('HTTP '+r.status);entries=await r.json();render();}catch(e){refs.textContent='Catalog unavailable: '+e.message;}});
-    parent.append(intro,select,load,this.status,name,input,this.list,this.inspect,this.audio,zone,clock,catalogue);
+    const imagery=el('details');imagery.append(el('summary','Satellite imagery — NASA GIBS'));
+    const date=el('input');date.type='date';date.value=new Date(Date.now()-86400000).toISOString().slice(0,10);date.max=new Date().toISOString().slice(0,10);date.setAttribute('aria-label','Imagery observation date');
+    const enable=el('button','Apply selected daily imagery');enable.type='button';
+    const clear=el('button','Disable imagery');clear.type='button';
+    this.imageryStatus=el('small','Disabled. Daily imagery is not live video; coverage and cloud conditions vary. Zoom ≤9.');
+    this.imageryStatus.setAttribute('role','status');
+    enable.onclick=()=>{try{imageryURL(date.value,0,0,0);if(date.value>date.max)throw Error('Future dates unavailable');this.imageryDate=date.value;this.imageryCache.clear();this.imageryStatus.textContent='NASA EOSDIS GIBS / MODIS Terra · '+date.value+' UTC · daily imagery; missing tiles remain blank';}catch(e){this.imageryStatus.textContent=e.message;}};
+    clear.onclick=()=>{this.imageryDate=null;this.imageryCache.clear();this.imageryStatus.textContent='Disabled';};
+    imagery.append(date,enable,clear,this.imageryStatus);
+    parent.append(intro,select,load,this.status,name,format,input,this.list,this.inspect,this.audio,zone,clock,imagery,catalogue);
   }
   async load(id,button){
-    const a=ADAPTERS[id];if(!a)return;button.disabled=true;this.status.textContent='Loading '+a.label+'…';
+    const a=providers[id];if(!a)return;const now=Date.now(),last=this.lastRequests.get(id);if(last!=null&&now-last<(a.minInterval||60)*1000){this.status.textContent='Provider cooldown — wait before refreshing';return;}this.lastRequests.set(id,now);button.disabled=true;this.status.textContent='Loading '+a.label+'…';
     try{const lat=Math.max(-90,Math.min(90,this.map.lat)).toFixed(3),lon=Math.max(-180,Math.min(180,this.map.lon)).toFixed(3);
       const response=await fetch(a.url(lat,lon),{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});const features=a.parse(await readJSON(response));this.put(id,a.label,a.credit,features);this.status.textContent='Received '+features.length+' features at '+new Date().toISOString();
     }catch(e){this.status.textContent='Load failed: '+e.message+'; previous snapshot unchanged.';}finally{button.disabled=false;}
@@ -58,15 +72,26 @@ export class WorldIntelligence {
     if(f.stream){const play=el('button','Play HTTPS station');play.type='button';play.onclick=()=>{this.audio.hidden=false;this.audio.src=f.stream;this.audio.play().catch(()=>{this.status.textContent='Station playback unavailable';});};this.inspect.append(play);}
   }
   draw(ctx,project,w,h){
+    this.drawImagery(ctx,w,h);
     ctx.save();ctx.lineWidth=1.5;for(const l of this.layers.values()){if(!l.visible)continue;ctx.strokeStyle=l.color;ctx.fillStyle=l.color;
       for(const f of l.features){for(const path of f.paths){ctx.beginPath();let prev=null;for(const [lon,lat] of path){const p=project(lat,lon);if(!prev||Math.abs(lon-prev.lon)>180||Math.abs(p.x-prev.x)>w)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);prev={x:p.x,lon};}ctx.stroke();}
-        for(const [lon,lat] of f.points){const p=project(lat,lon);if(p.x<0||p.y<0||p.x>w||p.y>h)continue;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}
+        for(const [lon,lat] of f.points){const p=project(lat,lon);if(p.x<0||p.y<0||p.x>w||p.y>h)continue;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();if(f.heading!=null){const a=f.heading*Math.PI/180;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.sin(a)*13,p.y-Math.cos(a)*13);ctx.stroke();}}
       }}ctx.restore();
+  }
+  drawImagery(ctx,w,h){
+    if(!this.imageryDate||this.map.z>9||w<=0||h<=0)return;
+    ctx.save();ctx.globalAlpha=.8;
+    const tiles=visibleTiles(this.map.lat,this.map.lon,this.map.z,w,h).slice(0,64);
+    for(const t of tiles){
+      const key=this.imageryDate+'/'+t.z+'/'+t.x+'/'+t.y;let im=this.imageryCache.get(key);
+      if(!im){im=new Image();im.referrerPolicy='no-referrer';im.onerror=()=>{im.failed=true;};im.src=imageryURL(this.imageryDate,t.z,t.x,t.y);this.imageryCache.set(key,im);if(this.imageryCache.size>128)this.imageryCache.delete(this.imageryCache.keys().next().value);}
+      if(im.complete&&!im.failed&&im.naturalWidth)ctx.drawImage(im,t.left,t.top,t.size+.5,t.size+.5);
+    }ctx.restore();
   }
   update3D(){
     const a=this.world.anchor;if(!this.dirty&&a===this.lastAnchor)return;this.dirty=false;this.lastAnchor=a;const positions=[],colors=[];
     if(a)for(const l of this.layers.values()){if(!l.visible)continue;const c=new THREE.Color(l.color);for(const f of l.features)for(const [lon,lat] of f.points){
-      if(Math.abs(lat-a.lat)>2||Math.abs(((lon-a.lon+540)%360)-180)>10)continue;const x=a.geodeticToWorld(lat,lon,0);if(!x.every(Number.isFinite)||Math.hypot(x[0],x[1])>100000)continue;x[2]+=50;positions.push(...x);colors.push(c.r,c.g,c.b);
+      if(Math.abs(lat-a.lat)>2||Math.abs(((lon-a.lon+540)%360)-180)>10)continue;const x=a.geodeticToWorld(lat,lon,f.altitudeM==null?0:Math.max(-500,Math.min(1000000,f.altitudeM)));if(!x.every(Number.isFinite)||Math.hypot(x[0],x[1])>100000)continue;if(f.altitudeM==null)x[2]+=50;positions.push(...x);colors.push(c.r,c.g,c.b);
     }}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));this.points.geometry.dispose();this.points.geometry=g;
   }
