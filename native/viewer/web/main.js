@@ -14,6 +14,7 @@ import { NightLights } from './lighting.js'
 import { Sky } from './sky.js'
 import { daylightPanel } from './daylight_ui.js'
 import { Offline } from './offline.js'
+import { WorldIntelligence } from './intelligence.mjs'
 
 const $ = id => document.getElementById(id)
 
@@ -57,6 +58,7 @@ const osm = new Osm(world, root)
 const controls = new FlyControls(camera, canvas, pick)
 const minimap = new Minimap($('minimap'), (lat, lon) => teleport(lat, lon))
 minimap.z = 3
+const intelligence = new WorldIntelligence($('intelligence'), minimap, world, root, (lat, lon) => teleport(lat, lon))
 $('centre').onclick = () => minimap.centre()
 
 // --- the wide map: the minimap as a strip across the bottom, its height dragged on its top edge ---
@@ -489,6 +491,7 @@ function frame(now) {
     if (sky.timeOfDay) daylight.night.checked = night
   }
   lights.update(now / 1000, camera, renderer.getDrawingBufferSize(drawSize).y)
+  intelligence.update3D()
   minimap.draw()
   renderer.render(scene, camera)
 }

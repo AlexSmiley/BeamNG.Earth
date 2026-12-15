@@ -1,0 +1,710 @@
+[
+  {
+    "name": "Electricity Maps",
+    "url": "https://app.electricitymaps.com/",
+    "category": "Energy and infrastructure",
+    "description": "Electricity generation, energy mix and carbon intensity"
+  },
+  {
+    "name": "Global Energy Monitor",
+    "url": "https://globalenergymonitor.org/",
+    "category": "Energy and infrastructure",
+    "description": "Power plants and energy infrastructure"
+  },
+  {
+    "name": "Global Grid",
+    "url": "https://globalgrid.uk/?tab=map",
+    "category": "Energy and infrastructure",
+    "description": "Electricity generation, prices and energy flows"
+  },
+  {
+    "name": "Global Solar Atlas",
+    "url": "https://globalsolaratlas.info/",
+    "category": "Energy and infrastructure",
+    "description": "Solar irradiation and photovoltaic potential"
+  },
+  {
+    "name": "Global Wind Atlas",
+    "url": "https://globalwindatlas.info/",
+    "category": "Energy and infrastructure",
+    "description": "Wind power generation potential"
+  },
+  {
+    "name": "NRG Map",
+    "url": "https://app.nrgmap.com/?mode=world",
+    "category": "Energy and infrastructure",
+    "description": "Power plants, electrical grids and energy infrastructure"
+  },
+  {
+    "name": "Open Infrastructure Map",
+    "url": "https://openinframap.org/",
+    "category": "Energy and infrastructure",
+    "description": "Electrical grids, pipelines and telecommunications"
+  },
+  {
+    "name": "PVGIS",
+    "url": "https://re.jrc.ec.europa.eu/pvg_tools/en/",
+    "category": "Energy and infrastructure",
+    "description": "Photovoltaic production estimates"
+  },
+  {
+    "name": "Atlas Obscura",
+    "url": "https://www.atlasobscura.com/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Unusual landmarks and tourist attractions"
+  },
+  {
+    "name": "GeoGuessr",
+    "url": "https://www.geoguessr.com/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Geographic exploration games"
+  },
+  {
+    "name": "Google Earth",
+    "url": "https://earth.google.com/web/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "3D Earth, terrain, buildings and satellite imagery"
+  },
+  {
+    "name": "KartaView",
+    "url": "https://kartaview.org/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Geolocated street imagery"
+  },
+  {
+    "name": "MapCrunch",
+    "url": "https://www.mapcrunch.com/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Random street-view exploration"
+  },
+  {
+    "name": "Mapillary",
+    "url": "https://www.mapillary.com/app/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Crowdsourced street-level photography"
+  },
+  {
+    "name": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Global community-maintained geographic database"
+  },
+  {
+    "name": "OpenTopoMap",
+    "url": "https://opentopomap.org/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Topographic maps"
+  },
+  {
+    "name": "PeakVisor",
+    "url": "https://peakvisor.com/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Mountains and 3D terrain"
+  },
+  {
+    "name": "Wikimapia",
+    "url": "https://wikimapia.org/",
+    "category": "Geography, tourism and virtual exploration",
+    "description": "Community-annotated geographic locations"
+  },
+  {
+    "name": "Ancient Earth",
+    "url": "https://dinosaurpictures.org/ancient-earth/",
+    "category": "History and education",
+    "description": "Earth throughout geological history"
+  },
+  {
+    "name": "Atlas of Dinosaurs",
+    "url": "https://atlasofdinosaurs.com/",
+    "category": "History and education",
+    "description": "Fossil discoveries on a historical Earth globe"
+  },
+  {
+    "name": "Chronas",
+    "url": "https://chronas.org/",
+    "category": "History and education",
+    "description": "Interactive historical world map"
+  },
+  {
+    "name": "Chronosphere",
+    "url": "https://worldbyyear.com/",
+    "category": "History and education",
+    "description": "Historical world globe and timeline"
+  },
+  {
+    "name": "Erask",
+    "url": "https://www.erask.org/",
+    "category": "History and education",
+    "description": "Geographic history on a 3D globe"
+  },
+  {
+    "name": "GeaCron",
+    "url": "https://geacron.com/",
+    "category": "History and education",
+    "description": "Historical countries and political borders"
+  },
+  {
+    "name": "Old Maps Online",
+    "url": "https://www.oldmapsonline.org/",
+    "category": "History and education",
+    "description": "Historical geographic maps"
+  },
+  {
+    "name": "CellMapper",
+    "url": "https://www.cellmapper.net/map",
+    "category": "Internet and telecommunications",
+    "description": "Mobile network towers and coverage"
+  },
+  {
+    "name": "Cloudflare Radar",
+    "url": "https://radar.cloudflare.com/",
+    "category": "Internet and telecommunications",
+    "description": "Global internet traffic and disruptions"
+  },
+  {
+    "name": "Internet Infrastructure Map",
+    "url": "https://map.kmcd.dev/?view=3d",
+    "category": "Internet and telecommunications",
+    "description": "Internet networks, cables and outages on a globe"
+  },
+  {
+    "name": "ITU Broadband Maps",
+    "url": "https://bbmaps.itu.int/",
+    "category": "Internet and telecommunications",
+    "description": "Telecommunications infrastructure"
+  },
+  {
+    "name": "Kaspersky Cyberthreat Map",
+    "url": "https://cybermap.kaspersky.com/",
+    "category": "Internet and telecommunications",
+    "description": "Animated cybersecurity telemetry"
+  },
+  {
+    "name": "nPerf",
+    "url": "https://www.nperf.com/",
+    "category": "Internet and telecommunications",
+    "description": "Mobile network coverage and performance"
+  },
+  {
+    "name": "Submarine Cable Map",
+    "url": "https://www.submarinecablemap.com/",
+    "category": "Internet and telecommunications",
+    "description": "Worldwide undersea internet cables"
+  },
+  {
+    "name": "ThousandEyes",
+    "url": "https://www.thousandeyes.com/outages/",
+    "category": "Internet and telecommunications",
+    "description": "Internet and cloud service outages"
+  },
+  {
+    "name": "EarthPane",
+    "url": "https://earthpane.com/",
+    "category": "Multilayer world intelligence platforms",
+    "description": "Flights, ships, satellites, earthquakes, fires and weather"
+  },
+  {
+    "name": "GlobeView",
+    "url": "https://globeview.app/",
+    "category": "Multilayer world intelligence platforms",
+    "description": "3D terrain, radio, ships, webcams and day/night visualization"
+  },
+  {
+    "name": "Live Atlas",
+    "url": "https://www.liveatlas.earth/",
+    "category": "Multilayer world intelligence platforms",
+    "description": "Tectonic plates, volcanoes, earthquakes, auroras and natural events"
+  },
+  {
+    "name": "Live Earth Viewer",
+    "url": "https://liveearthviewer.com/",
+    "category": "Multilayer world intelligence platforms",
+    "description": "Earth, oceans, space, infrastructure, weather and global statistics"
+  },
+  {
+    "name": "Open Earth",
+    "url": "https://openearth.live/",
+    "category": "Multilayer world intelligence platforms",
+    "description": "Earth monitoring and geolocated public cameras"
+  },
+  {
+    "name": "Our Planet Now",
+    "url": "https://ourplanetnow.com/explore",
+    "category": "Multilayer world intelligence platforms",
+    "description": "Satellite imagery, weather and natural phenomena"
+  },
+  {
+    "name": "Copernicus Emergency Management",
+    "url": "https://emergency.copernicus.eu/",
+    "category": "Natural disasters and geological activity",
+    "description": "Satellite-based emergency and disaster mapping"
+  },
+  {
+    "name": "EMSC",
+    "url": "https://www.emsc-csem.org/",
+    "category": "Natural disasters and geological activity",
+    "description": "Earthquake monitoring and eyewitness reports"
+  },
+  {
+    "name": "GDACS",
+    "url": "https://www.gdacs.org/",
+    "category": "Natural disasters and geological activity",
+    "description": "Global disaster alerts"
+  },
+  {
+    "name": "Global Flood Awareness System",
+    "url": "https://global-flood.emergency.copernicus.eu/",
+    "category": "Natural disasters and geological activity",
+    "description": "Flood monitoring and forecasts"
+  },
+  {
+    "name": "NASA EONET",
+    "url": "https://eonet.gsfc.nasa.gov/",
+    "category": "Natural disasters and geological activity",
+    "description": "Satellite-observed natural events"
+  },
+  {
+    "name": "NASA FIRMS",
+    "url": "https://firms.modaps.eosdis.nasa.gov/map/",
+    "category": "Natural disasters and geological activity",
+    "description": "Satellite-detected wildfires"
+  },
+  {
+    "name": "USGS Earthquake Map",
+    "url": "https://earthquake.usgs.gov/earthquakes/map/",
+    "category": "Natural disasters and geological activity",
+    "description": "Recent global earthquakes"
+  },
+  {
+    "name": "Volcano Discovery",
+    "url": "https://www.volcanodiscovery.com/",
+    "category": "Natural disasters and geological activity",
+    "description": "Volcano activity and earthquakes"
+  },
+  {
+    "name": "GDELT Global Dashboard",
+    "url": "https://gdeltproject.org/globaldashboard/",
+    "category": "News, economics and global statistics",
+    "description": "Global news and event monitoring"
+  },
+  {
+    "name": "Global News Map",
+    "url": "https://globalnewsmap.org/",
+    "category": "News, economics and global statistics",
+    "description": "Geolocated world news"
+  },
+  {
+    "name": "Liveuamap",
+    "url": "https://liveuamap.com/",
+    "category": "News, economics and global statistics",
+    "description": "Geographically organized news and events"
+  },
+  {
+    "name": "Onward Passport",
+    "url": "https://onwardpassport.com/",
+    "category": "News, economics and global statistics",
+    "description": "Geographic visa and travel requirements"
+  },
+  {
+    "name": "Our World in Data",
+    "url": "https://ourworldindata.org/",
+    "category": "News, economics and global statistics",
+    "description": "Population, economics, health and environmental statistics"
+  },
+  {
+    "name": "PlanBMap",
+    "url": "https://planbmap.com/",
+    "category": "News, economics and global statistics",
+    "description": "Country safety and relocation comparisons"
+  },
+  {
+    "name": "World Bank Data",
+    "url": "https://data.worldbank.org/",
+    "category": "News, economics and global statistics",
+    "description": "Economic and development indicators"
+  },
+  {
+    "name": "WorldPop",
+    "url": "https://www.worldpop.org/",
+    "category": "News, economics and global statistics",
+    "description": "Population distribution and density"
+  },
+  {
+    "name": "Copernicus MyOcean",
+    "url": "https://data.marine.copernicus.eu/viewer",
+    "category": "Oceans, wildlife and environment",
+    "description": "Ocean currents, temperatures, waves and salinity"
+  },
+  {
+    "name": "eBird",
+    "url": "https://ebird.org/hotspots",
+    "category": "Oceans, wildlife and environment",
+    "description": "Bird observations and migration research"
+  },
+  {
+    "name": "GBIF",
+    "url": "https://www.gbif.org/occurrence/search",
+    "category": "Oceans, wildlife and environment",
+    "description": "Global biodiversity observations"
+  },
+  {
+    "name": "Global Forest Watch",
+    "url": "https://www.globalforestwatch.org/map/",
+    "category": "Oceans, wildlife and environment",
+    "description": "Deforestation and forest changes"
+  },
+  {
+    "name": "iNaturalist",
+    "url": "https://www.inaturalist.org/observations",
+    "category": "Oceans, wildlife and environment",
+    "description": "Worldwide animal and plant observations"
+  },
+  {
+    "name": "Movebank",
+    "url": "https://www.movebank.org/",
+    "category": "Oceans, wildlife and environment",
+    "description": "Animal movements and migration"
+  },
+  {
+    "name": "Ocean Biodiversity Information System",
+    "url": "https://obis.org/",
+    "category": "Oceans, wildlife and environment",
+    "description": "Geographic distribution of marine species"
+  },
+  {
+    "name": "OCEARCH",
+    "url": "https://www.ocearch.org/tracker/",
+    "category": "Oceans, wildlife and environment",
+    "description": "Tracking tagged sharks and marine animals"
+  },
+  {
+    "name": "Protected Planet",
+    "url": "https://www.protectedplanet.net/",
+    "category": "Oceans, wildlife and environment",
+    "description": "Protected natural areas"
+  },
+  {
+    "name": "CamSphere",
+    "url": "https://camsphere.live/",
+    "category": "Radio, television and live webcams",
+    "description": "Live webcams on an interactive globe"
+  },
+  {
+    "name": "CityView",
+    "url": "https://cityview.world/map/",
+    "category": "Radio, television and live webcams",
+    "description": "Interactive globe with city cameras"
+  },
+  {
+    "name": "EarthCam",
+    "url": "https://www.earthcam.com/",
+    "category": "Radio, television and live webcams",
+    "description": "Live cameras around the world"
+  },
+  {
+    "name": "Explore.org",
+    "url": "https://explore.org/",
+    "category": "Radio, television and live webcams",
+    "description": "Live wildlife and nature cameras"
+  },
+  {
+    "name": "GlobeNow",
+    "url": "https://globenow.tv/",
+    "category": "Radio, television and live webcams",
+    "description": "Live television, news and webcams on a 3D globe"
+  },
+  {
+    "name": "LiveCamsMap",
+    "url": "https://livecamsmap.com/",
+    "category": "Radio, television and live webcams",
+    "description": "Global webcam discovery"
+  },
+  {
+    "name": "Mapnito",
+    "url": "https://mapnito.com/",
+    "category": "Radio, television and live webcams",
+    "description": "Virtual journeys, webcams and radio"
+  },
+  {
+    "name": "Radio Aporee",
+    "url": "https://aporee.org/maps/",
+    "category": "Radio, television and live webcams",
+    "description": "Geolocated environmental sounds and recordings"
+  },
+  {
+    "name": "Radio Garden",
+    "url": "https://radio.garden/",
+    "category": "Radio, television and live webcams",
+    "description": "Geolocated radio"
+  },
+  {
+    "name": "Radiooooo",
+    "url": "https://radiooooo.com/",
+    "category": "Radio, television and live webcams",
+    "description": "Music by country and historical decade"
+  },
+  {
+    "name": "SkylineWebcams",
+    "url": "https://www.skylinewebcams.com/",
+    "category": "Radio, television and live webcams",
+    "description": "Tourist destinations and live city cameras"
+  },
+  {
+    "name": "Find Starlink",
+    "url": "https://findstarlink.com/",
+    "category": "Space, astronomy and satellites",
+    "description": "Starlink satellite visibility predictions"
+  },
+  {
+    "name": "Heavens Above",
+    "url": "https://www.heavens-above.com/",
+    "category": "Space, astronomy and satellites",
+    "description": "Satellite passes and astronomical observations"
+  },
+  {
+    "name": "ISS Tracker",
+    "url": "https://www.isstracker.com/",
+    "category": "Space, astronomy and satellites",
+    "description": "International Space Station position"
+  },
+  {
+    "name": "Light Pollution Map",
+    "url": "https://www.lightpollutionmap.info/",
+    "category": "Space, astronomy and satellites",
+    "description": "Artificial light and night sky visibility"
+  },
+  {
+    "name": "N2YO",
+    "url": "https://www.n2yo.com/",
+    "category": "Space, astronomy and satellites",
+    "description": "Satellite tracking and orbital predictions"
+  },
+  {
+    "name": "NASA's Eyes",
+    "url": "https://science.nasa.gov/eyes/",
+    "category": "Space, astronomy and satellites",
+    "description": "Interactive 3D Earth, satellites and solar system"
+  },
+  {
+    "name": "NOAA Aurora Forecast",
+    "url": "https://www.swpc.noaa.gov/products/aurora-30-minute-forecast",
+    "category": "Space, astronomy and satellites",
+    "description": "Northern and southern lights forecasts"
+  },
+  {
+    "name": "Satellite Map",
+    "url": "https://satellitemap.space/",
+    "category": "Space, astronomy and satellites",
+    "description": "Satellite positions"
+  },
+  {
+    "name": "Satellite Tracker 3D",
+    "url": "https://satellitetracker3d.com/",
+    "category": "Space, astronomy and satellites",
+    "description": "Satellite positions"
+  },
+  {
+    "name": "Solar Eclipse Map",
+    "url": "https://www.timeanddate.com/eclipse/map",
+    "category": "Space, astronomy and satellites",
+    "description": "Geographic visibility of solar eclipses"
+  },
+  {
+    "name": "Stellarium Web",
+    "url": "https://stellarium-web.org/",
+    "category": "Space, astronomy and satellites",
+    "description": "Interactive night sky"
+  },
+  {
+    "name": "24timezones",
+    "url": "https://24timezones.com/#/map",
+    "category": "Time and daylight",
+    "description": "Time zones"
+  },
+  {
+    "name": "LiveTimeMap",
+    "url": "https://livetimemap.com/",
+    "category": "Time and daylight",
+    "description": "World clocks"
+  },
+  {
+    "name": "Time and Date",
+    "url": "https://www.timeanddate.com/time/map/",
+    "category": "Time and daylight",
+    "description": "Time zones"
+  },
+  {
+    "name": "FlightAware",
+    "url": "https://www.flightaware.com/live/map",
+    "category": "Transportation, logistics and travel",
+    "description": "Aircraft tracking"
+  },
+  {
+    "name": "FlightConnections",
+    "url": "https://www.flightconnections.com/",
+    "category": "Transportation, logistics and travel",
+    "description": "Global airline routes and scheduled connections"
+  },
+  {
+    "name": "Flightradar24",
+    "url": "https://www.flightradar24.com/",
+    "category": "Transportation, logistics and travel",
+    "description": "Aircraft tracking"
+  },
+  {
+    "name": "Global Fishing Watch",
+    "url": "https://globalfishingwatch.org/platform/map",
+    "category": "Transportation, logistics and travel",
+    "description": "Global fishing vessel activity"
+  },
+  {
+    "name": "MarineTraffic",
+    "url": "https://www.marinetraffic.com/",
+    "category": "Transportation, logistics and travel",
+    "description": "Ship tracking"
+  },
+  {
+    "name": "Mobility Explorer",
+    "url": "https://mobilityexplorer.global.routerank.com/",
+    "category": "Transportation, logistics and travel",
+    "description": "Public transportation networks"
+  },
+  {
+    "name": "OpenCycleMap",
+    "url": "https://www.opencyclemap.org/",
+    "category": "Transportation, logistics and travel",
+    "description": "Cycling routes and infrastructure"
+  },
+  {
+    "name": "OpenRailwayMap",
+    "url": "https://www.openrailwaymap.org/",
+    "category": "Transportation, logistics and travel",
+    "description": "Rail infrastructure"
+  },
+  {
+    "name": "OpenSeaMap",
+    "url": "https://map.openseamap.org/",
+    "category": "Transportation, logistics and travel",
+    "description": "Maritime navigation and nautical charts"
+  },
+  {
+    "name": "Plane Finder",
+    "url": "https://planefinder.net/",
+    "category": "Transportation, logistics and travel",
+    "description": "Aircraft tracking"
+  },
+  {
+    "name": "TRAVIC",
+    "url": "https://travic.app/",
+    "category": "Transportation, logistics and travel",
+    "description": "Moving buses, trains, trams and public transportation"
+  },
+  {
+    "name": "VesselFinder",
+    "url": "https://www.vesselfinder.com/",
+    "category": "Transportation, logistics and travel",
+    "description": "Ship tracking"
+  },
+  {
+    "name": "Waymarked Trails",
+    "url": "https://hiking.waymarkedtrails.org/",
+    "category": "Transportation, logistics and travel",
+    "description": "Worldwide hiking trails"
+  },
+  {
+    "name": "Waze Live Map",
+    "url": "https://www.waze.com/live-map/",
+    "category": "Transportation, logistics and travel",
+    "description": "Road traffic and incidents"
+  },
+  {
+    "name": "WorldTrainMap",
+    "url": "https://worldtrainmap.com/",
+    "category": "Transportation, logistics and travel",
+    "description": "Train tracking"
+  },
+  {
+    "name": "Blitzortung",
+    "url": "https://map.blitzortung.org/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Worldwide lightning detection"
+  },
+  {
+    "name": "Climate Reanalyzer",
+    "url": "https://climatereanalyzer.org/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Global temperature and climate anomalies"
+  },
+  {
+    "name": "Earth Nullschool",
+    "url": "https://earth.nullschool.net/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Animated globe with wind, ocean currents and atmospheric conditions"
+  },
+  {
+    "name": "IQAir",
+    "url": "https://www.iqair.com/air-quality-map",
+    "category": "Weather, climate and atmosphere",
+    "description": "Air pollution and air quality"
+  },
+  {
+    "name": "LightningMaps",
+    "url": "https://www.lightningmaps.org/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Lightning strike visualization"
+  },
+  {
+    "name": "Meteoblue",
+    "url": "https://www.meteoblue.com/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Detailed weather maps and forecasting"
+  },
+  {
+    "name": "NASA Worldview",
+    "url": "https://worldview.earthdata.nasa.gov/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Satellite imagery and environmental observations"
+  },
+  {
+    "name": "NOAA Earth in Real Time",
+    "url": "https://www.nesdis.noaa.gov/imagery/satellite-maps/earth-real-time",
+    "category": "Weather, climate and atmosphere",
+    "description": "Satellite imagery"
+  },
+  {
+    "name": "RainViewer",
+    "url": "https://www.rainviewer.com/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Precipitation radar and storm movement"
+  },
+  {
+    "name": "Ventusky",
+    "url": "https://www.ventusky.com/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Weather, precipitation, snow and storms"
+  },
+  {
+    "name": "WeatherSpark",
+    "url": "https://weatherspark.com/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Climate statistics"
+  },
+  {
+    "name": "Windy",
+    "url": "https://www.windy.com/?36.949,16.376,4",
+    "category": "Weather, climate and atmosphere",
+    "description": "Weather and wind"
+  },
+  {
+    "name": "World Air Quality Index",
+    "url": "https://waqi.info/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Global air quality monitoring stations"
+  },
+  {
+    "name": "Zoom Earth",
+    "url": "https://zoom.earth/maps/satellite/",
+    "category": "Weather, climate and atmosphere",
+    "description": "Satellite imagery"
+  }
+]

@@ -95,6 +95,7 @@ export class Minimap {
       if (im.complete && !im.failed && im.naturalWidth) ctx.drawImage(im, t.left, t.top, t.size + 0.5, t.size + 0.5)
     }
     const S = (lat, lon) => toScreen(lat, lon, this.lat, this.lon, this.z, w, h)
+    this.intelligence?.draw(ctx, S, w, h)
     if (this.block) {
       ctx.strokeStyle = 'rgba(255,160,64,0.9)'
       ctx.lineWidth = 1.5

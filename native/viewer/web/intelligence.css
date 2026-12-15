@@ -1,0 +1,9 @@
+#intelligence {display:grid;gap:.55rem;font-size:.85rem}
+#intelligence p {margin:.25rem 0;overflow-wrap:anywhere}
+#intelligence select,#intelligence input,#intelligence audio {max-width:100%;min-width:0;width:100%}
+#intelligence input[type=checkbox]{width:auto}
+#intelligence small{display:block;overflow-wrap:anywhere}
+#intelligence a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+.wi-layer{display:grid;gap:.35rem;padding:.5rem 0;border-bottom:1px solid #7891a366}
+.wi-layer label{padding-left:.4rem}
+#intelligence details>div{max-height:18rem;overflow:auto}
