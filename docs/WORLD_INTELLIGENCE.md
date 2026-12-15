@@ -9,7 +9,7 @@ Open **World intelligence** in the existing browser viewer sidebar. The Rust bri
 
 Sources: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php ; https://eonet.gsfc.nasa.gov/docs/v3 ; https://docs.radio-browser.info/ ; https://open-meteo.com/en/docs ; https://open-meteo.com/en/docs/air-quality-api . Verify provider terms before distribution; Open-Meteo free endpoint is non-commercial; attribute Open-Meteo and CAMS. Radio click-count integration remains outstanding.
 
-External requests are opt-in, may fail because of CORS or network changes, and are limited to 15 seconds and 5 MiB. The map centre is shared only on weather/air queries. Local imports stay local, maximum 3,000 features, 40,000 coordinates and 10 layers. Links and streams require HTTPS. No fake data or automatic refresh. Source text is rendered without HTML injection. Do not redistribute sensitive locations.
+External requests are opt-in, may fail because of CORS or network changes, and JSON requests are limited to 15 seconds and 5 MiB. Weather, air, aircraft and wind queries may share the map centre; GIBS shares requested tile coordinates. Local imports stay local, maximum 3,000 features, 40,000 coordinates and 10 layers. Links and streams require HTTPS. No fake data; see the later milestone for opt-in refresh. Source text is rendered without HTML injection. Do not redistribute sensitive locations.
 
 Tests: `node --test native/viewer/tests/intelligence.test.mjs` from the repository root. Fixture tests do not prove provider connectivity. Browser smoke tests, game runtime, licensing and CI are still release gates.
 
@@ -23,8 +23,10 @@ Tests: `node --test native/viewer/tests/intelligence.test.mjs` from the reposito
 - WI-08: NASA GIBS Terra/MODIS daily true-color imagery, user-selected date, opacity 0.8, zoom 0–9, bounded tile cache. Requests only after opt-in; map tile coordinates are shared with GIBS. Missing tiles are not treated as observations. Not continuous live imagery or a game-world texture replacement.
 - WI-09: ISS calculated position plus ten-point future ground track via Where the ISS at?; altitude in metres for nearby 3D markers, no local SGP4 engine or all-satellite catalog yet.
 
-External requests are snapshots only; automatic refresh, commercial credential handling, direct AIS feeds, GTFS protobuf, historical playback, global 3D orbital visualization and game integration remain acceptance gaps. Snapshot import is local and bounded by existing file limits. No claim of verified data-provider connectivity or gameplay performance.
+External requests return timestamped snapshots; opt-in refresh is available for aircraft, ISS and wind, paused for hidden layers/tabs, with one background request at a time and provider-specific cooldowns. Commercial credential handling, direct AIS feeds, GTFS protobuf, historical playback, global 3D orbital visualization and game integration remain acceptance gaps. Snapshot import is local and bounded by existing file limits. No claim of verified data-provider connectivity or gameplay performance.
 
 Documentation: https://openskynetwork.github.io/opensky-api/rest.html ; https://gtfs.org/documentation/realtime/reference/ ; https://docs.wheretheiss.at/w/developer ; https://nasa-gibs.github.io/gibs-api-docs/access-basics/ ; https://open-meteo.com/en/docs .
 
-Eight additional fixture tests extend the existing Node quality gate. Runtime execution and browser smoke tests require CI or a local checkout.
+Nine additional fixture tests extend the existing Node quality gate. Runtime execution and browser smoke tests require CI or a local checkout.
+
+Refresh remains off by default and is not persisted across page reloads. Provider quotas, CORS and licensing may still restrict usage; disabling refresh or removing a layer discards a pending background response. Failures leave the previous snapshot with its original timestamp.

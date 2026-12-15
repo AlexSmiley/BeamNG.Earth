@@ -21,3 +21,6 @@ test('ISS distinguishes calculated current position and prediction',()=>{const p
 test('wind bearings point downwind; wrap samples at antimeridian',()=>{const r=winds([{latitude:1,longitude:2,current:{wind_direction_10m:270,wind_speed_10m:0}}]);assert.equal(r[0].heading,90);assert.equal(new URL(windURL(0,179)).searchParams.get('longitude').split(',').length,9);assert.match(new URL(windURL(0,179)).searchParams.get('longitude'),/-179/);});
 test('GIBS tile validates date and bounds',()=>{assert.match(imageryURL('2026-01-01',1,0,1),/Level9\/1\/1\/0.jpg$/);assert.throws(()=>imageryURL('2026-02-30',0,0,0));assert.throws(()=>imageryURL('2026-01-01',10,0,0));assert.throws(()=>imageryURL('2026-01-01',0,1,0));});
 test('snapshot format dispatch',()=>{assert.deepEqual(importSnapshot('gtfs',{entity:[]}),[]);assert.deepEqual(importSnapshot('ais',{vessels:[]}),[]);assert.throws(()=>importSnapshot('unknown',{}));});
+
+import { refreshDue } from '../web/intelligence-tracking.mjs';
+test('refresh cooldown admits initial and elapsed requests only',()=>{assert.equal(refreshDue(0,undefined,60),true);assert.equal(refreshDue(59999,0,60),false);assert.equal(refreshDue(60000,0,60),true);});

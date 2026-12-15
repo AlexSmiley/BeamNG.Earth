@@ -77,3 +77,5 @@ export function importSnapshot(kind,d){
   if(kind==='geojson')return normalize(d);
   throw Error('Unknown import format');
 }
+
+export function refreshDue(now,last,interval){return last==null||now-last>=interval*1000;}

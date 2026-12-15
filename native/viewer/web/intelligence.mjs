@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { ADAPTERS, readJSON, https, clockText } from './intelligence-core.mjs';
-import { TRACKING_ADAPTERS, importSnapshot, imageryURL } from './intelligence-tracking.mjs';
+import { TRACKING_ADAPTERS, importSnapshot, imageryURL, refreshDue } from './intelligence-tracking.mjs';
 import { visibleTiles } from './mapmath.js';
 const providers={...ADAPTERS,...TRACKING_ADAPTERS};
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e;};
 const palette=['#ffb44c','#fd637a','#6bd4ff','#7be4a0','#d3a1ff','#f9f3a2'];
 export class WorldIntelligence {
   constructor(parent,map,world,root,teleport){
-    this.map=map;this.world=world;this.teleport=teleport;this.layers=new Map();this.serial=0;this.dirty=true;this.lastAnchor=null;map.intelligence=this;this.lastRequests=new Map();this.imageryCache=new Map();this.imageryDate=null;
+    this.map=map;this.world=world;this.teleport=teleport;this.layers=new Map();this.serial=0;this.dirty=true;this.lastAnchor=null;map.intelligence=this;this.lastRequests=new Map();this.imageryCache=new Map();this.imageryDate=null;this.pendingLoads=new Set();this.autoRefresh=new Set();
     this.points=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:7,sizeAttenuation:false,vertexColors:true,depthTest:true}));this.points.frustumCulled=false;root.add(this.points);
     const intro=el('p','Load a data layer or import authorized GeoJSON. External requests occur only on load; map-centre queries share those coordinates.');
     const select=el('select');select.setAttribute('aria-label','Data layer');
@@ -42,12 +42,17 @@ export class WorldIntelligence {
     clear.onclick=()=>{this.imageryDate=null;this.imageryCache.clear();this.imageryStatus.textContent='Disabled';};
     imagery.append(date,enable,clear,this.imageryStatus);
     parent.append(intro,select,load,this.status,name,format,input,this.list,this.inspect,this.audio,zone,clock,imagery,catalogue);
+    // Poll only individually enabled layers; pause in hidden tabs or when hidden.
+    setInterval(()=>{if(document.hidden||this.pendingLoads.size)return;
+      for(const id of this.autoRefresh){const l=this.layers.get(id),a=providers[id];
+        if(l?.visible&&a&&refreshDue(Date.now(),this.lastRequests.get(id),a.minInterval||60)){void this.load(id,null);break;}
+      }},5000);
   }
   async load(id,button){
-    const a=providers[id];if(!a)return;const now=Date.now(),last=this.lastRequests.get(id);if(last!=null&&now-last<(a.minInterval||60)*1000){this.status.textContent='Provider cooldown — wait before refreshing';return;}this.lastRequests.set(id,now);button.disabled=true;this.status.textContent='Loading '+a.label+'…';
+    const a=providers[id];if(!a||this.pendingLoads.has(id))return;const now=Date.now(),last=this.lastRequests.get(id);if(!refreshDue(now,last,a.minInterval||60)){if(button)this.status.textContent='Provider cooldown — wait before refreshing';return;}this.lastRequests.set(id,now);this.pendingLoads.add(id);if(button)button.disabled=true;this.status.textContent='Loading '+a.label+'…';
     try{const lat=Math.max(-90,Math.min(90,this.map.lat)).toFixed(3),lon=Math.max(-180,Math.min(180,this.map.lon)).toFixed(3);
-      const response=await fetch(a.url(lat,lon),{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});const features=a.parse(await readJSON(response));this.put(id,a.label,a.credit,features);this.status.textContent='Received '+features.length+' features at '+new Date().toISOString();
-    }catch(e){this.status.textContent='Load failed: '+e.message+'; previous snapshot unchanged.';}finally{button.disabled=false;}
+      const response=await fetch(a.url(lat,lon),{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});const features=a.parse(await readJSON(response));if(!button&&(!this.autoRefresh.has(id)||!this.layers.has(id)))return;this.put(id,a.label,a.credit,features);this.status.textContent='Received '+features.length+' features at '+new Date().toISOString();
+    }catch(e){this.status.textContent='Load failed: '+e.message+'; previous snapshot unchanged.';}finally{this.pendingLoads.delete(id);if(button)button.disabled=false;}
   }
   put(id,label,credit,features){
     if(!this.layers.has(id)&&this.layers.size>=10)throw Error('Remove a layer before loading another');
@@ -57,11 +62,11 @@ export class WorldIntelligence {
     this.list.replaceChildren();
     for(const [id,l] of this.layers){const line=el('div');line.className='wi-layer';const check=el('input');check.type='checkbox';check.checked=l.visible;
       const label=el('label');label.append(check,document.createTextNode(' '+l.label+' ('+l.features.length+')'));label.style.borderLeft='3px solid '+l.color;check.onchange=()=>{l.visible=check.checked;this.dirty=true;};
-      const remove=el('button','Remove');remove.type='button';remove.onclick=()=>{this.layers.delete(id);this.dirty=true;this.inspect.replaceChildren();this.stopAudio();this.render();};
+      const remove=el('button','Remove');remove.type='button';remove.onclick=()=>{this.layers.delete(id);this.autoRefresh.delete(id);this.dirty=true;this.inspect.replaceChildren();this.stopAudio();this.render();};
       const meta=el('small',l.credit+' · retrieved '+l.received+' · snapshot, not guaranteed current');
       const list=el('select');list.setAttribute('aria-label','Inspect '+l.label);const placeholder=el('option','Inspect a feature…');placeholder.value='';list.append(placeholder);
       l.features.forEach((f,i)=>{const o=el('option',f.name);o.value=String(i);list.append(o);});list.onchange=()=>{if(list.value!=='')this.show(l.features[Number(list.value)],l);};
-      line.append(label,remove,meta,list);this.list.append(line);
+      line.append(label,remove,meta,list);if(TRACKING_ADAPTERS[id]){const auto=el('input');auto.type='checkbox';auto.checked=this.autoRefresh.has(id);const lab=el('label');lab.append(auto,document.createTextNode(' Auto refresh every '+TRACKING_ADAPTERS[id].minInterval+' s (uses current map centre where applicable)'));auto.onchange=()=>{if(auto.checked)this.autoRefresh.add(id);else this.autoRefresh.delete(id);};line.append(lab);}this.list.append(line);
     }
   }
   stopAudio(){this.audio.pause();this.audio.removeAttribute('src');this.audio.load();this.audio.hidden=true;}
